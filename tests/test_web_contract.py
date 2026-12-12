@@ -44,7 +44,7 @@ class FilesExistTest(unittest.TestCase):
     def test_index_references_only_local_assets(self):
         html = read(INDEX)
         refs = re.findall(r'(?:src|href)="([^"]+)"', html)
-        self.assertEqual(sorted(refs), ["replay.css", "replay.js"])
+        self.assertEqual(sorted(refs), ["data:,", "replay.css", "replay.js"])
 
 
 class NoExternalResourcesTest(unittest.TestCase):

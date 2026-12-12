@@ -1,0 +1,73 @@
+{
+  "methodology": "localhost, Python stdlib, median of 15 batches x200; bare = handler+recording env, recorded = full record_callable incl capsule sealing",
+  "overhead_us_per_req": {
+    "bare": 70.24,
+    "recorded": 285.7,
+    "added": 215.46,
+    "ratio": 4.07
+  },
+  "capsule_sizes": {
+    "simple": {
+      "bytes": 1005,
+      "events": 3
+    },
+    "discount_bug": {
+      "bytes": 1773,
+      "events": 6
+    },
+    "large_body": {
+      "bytes": 27485,
+      "events": 2
+    },
+    "many_events": {
+      "bytes": 33807,
+      "events": 201
+    }
+  },
+  "replay_fidelity": {
+    "exact": 8,
+    "total": 8,
+    "scenarios": [
+      {
+        "name": "discount_bug_seed0",
+        "exact": true,
+        "status": 500
+      },
+      {
+        "name": "discount_bug_seed1",
+        "exact": true,
+        "status": 500
+      },
+      {
+        "name": "discount_bug_seed2",
+        "exact": true,
+        "status": 500
+      },
+      {
+        "name": "discount_bug_seed3",
+        "exact": true,
+        "status": 500
+      },
+      {
+        "name": "discount_bug_seed4",
+        "exact": true,
+        "status": 500
+      },
+      {
+        "name": "simple",
+        "exact": true,
+        "status": 200
+      },
+      {
+        "name": "many_events",
+        "exact": true,
+        "status": 200
+      },
+      {
+        "name": "large_body",
+        "exact": true,
+        "status": 200
+      }
+    ]
+  }
+}
