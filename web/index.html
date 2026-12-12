@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replay Protocol — scrub a recorded failure</title>
+<meta name="description" content="Timeline scrub through a recorded checkout failure, then compare it against a replay with the discount bug fixed.">
+<link rel="stylesheet" href="replay.css">
+</head>
+<body>
+<header class="masthead">
+  <p class="kicker">Replay Protocol · Crazy Concepts</p>
+  <h1>Scrub a recorded failure,<br>then replay it fixed.</h1>
+  <p class="lede">
+    A checkout request was recorded as a capsule: its inputs, the clock,
+    the randomness, every downstream reply. The discount code
+    <code>SAVE10</code> was applied as <code>10</code> instead of
+    <code>0.10</code>, the total went negative, and the payment provider
+    rejected the charge. Scrub the timeline to watch it happen — then turn
+    on the comparison to see exactly where a replay with the fix diverges.
+  </p>
+  <p class="honest-label" id="honest-label">recorded sample capsule — simulation of replay</p>
+</header>
+
+<!-- Loading skeleton: present in the first paint, replaced by replay.js.
+     The page is never blank while the demo boots. -->
+<div id="loading-skeleton" role="status" aria-label="Loading recorded capsule">
+  <div class="skel skel-controls" aria-hidden="true"></div>
+  <div class="skel skel-timeline" aria-hidden="true"></div>
+  <div class="skel-row" aria-hidden="true">
+    <div class="skel skel-panel"></div>
+    <div class="skel skel-panel"></div>
+    <div class="skel skel-panel"></div>
+  </div>
+  <p class="skel-text">Loading recorded capsule…</p>
+</div>
+
+<noscript>
+  <p class="noscript">This demo needs JavaScript to scrub the capsule timeline.
+  The recorded failure: <code>POST /checkout</code> with discount
+  <code>SAVE10</code> produced a total of −$1,080.00 and a 500 response.</p>
+</noscript>
+
+<main id="app" hidden>
+  <section class="controls" aria-label="Timeline controls">
+    <div class="transport">
+      <button type="button" id="step-prev" aria-label="Step to previous event">← Prev</button>
+      <button type="button" id="play-pause" aria-label="Play timeline" aria-pressed="false">▶ Play</button>
+      <button type="button" id="step-next" aria-label="Step to next event">Next →</button>
+    </div>
+    <div class="scrub-wrap">
+      <label for="scrub">Capsule timeline</label>
+      <input type="range" id="scrub" min="0" max="9" step="1" value="0"
+             aria-describedby="cursor-label">
+      <output id="cursor-label" for="scrub">Request received — 0 of 9 events applied</output>
+    </div>
+    <label class="compare-switch" for="compare-toggle">
+      <input type="checkbox" id="compare-toggle">
+      <span>Compare replay with fixed code</span>
+    </label>
+  </section>
+
+  <p id="divergence-banner" class="divergence-banner" hidden>
+    <strong>Divergence at seq 6 — <code>discount.applied</code>.</strong>
+    Recorded and replayed events are identical up to seq 5. With the fix,
+    the discount is $12.00 instead of $1,200.00, so every event after
+    seq 6 differs and the replay ends in a 200, not a 500.
+  </p>
+
+  <section aria-label="Recorded events">
+    <h2 class="section-title">Events</h2>
+    <ol id="event-list" class="event-list"></ol>
+  </section>
+
+  <div class="panels">
+    <section class="panel" id="event-detail" aria-label="Event detail" aria-live="polite">
+      <h2>Event detail</h2>
+      <p class="panel-summary" id="event-summary"></p>
+      <pre id="event-detail-json" tabindex="0"></pre>
+    </section>
+
+    <section class="panel" id="request-panel" aria-label="Recorded request">
+      <h2>Request</h2>
+      <p class="panel-summary" id="request-summary"></p>
+      <pre id="request-json" tabindex="0"></pre>
+    </section>
+
+    <section class="panel" id="response-panel" aria-label="Recorded response">
+      <h2>Response</h2>
+      <p class="panel-summary" id="response-summary"></p>
+      <pre id="response-json" tabindex="0"></pre>
+    </section>
+  </div>
+
+  <section class="panel comparison" id="comparison-panel" aria-label="Replay versus recorded comparison" hidden>
+    <h2>Replay (fixed) vs recorded</h2>
+    <p class="panel-summary" id="comparison-summary"></p>
+    <div class="comparison-grid">
+      <div>
+        <h3>Recorded</h3>
+        <pre id="comparison-recorded" tabindex="0"></pre>
+      </div>
+      <div>
+        <h3>Replayed with fix</h3>
+        <pre id="comparison-replayed" tabindex="0"></pre>
+      </div>
+    </div>
+  </section>
+
+  <footer class="notes">
+    <p><strong>Keyboard:</strong> ← / → step through events, Home / End jump
+    to the start / end. The slider and every event are focusable buttons.</p>
+    <p><strong>How it works:</strong> the whole view is a pure function of the
+    timeline cursor — scrubbing backwards re-derives the same state, exactly
+    like replaying a capsule. Clock, UUID and random values are read from the
+    capsule, never re-rolled. The capsule above is embedded sample data and
+    the “replay” is simulated in the browser; the real recorder/replayer is
+    the <code>replay/</code> package in this repo.</p>
+  </footer>
+</main>
+
+<script src="replay.js"></script>
+</body>
+</html>
